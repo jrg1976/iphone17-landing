@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>iPhone 17 Pro Mockup 3D</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #050510;
+            color: #f8fafc;
+            font-family: 'Inter', sans-serif;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+
+        #ui-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none; 
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 2.5rem;
+            box-sizing: border-box;
+            z-index: 10;
+        }
+
+        .header {
+            text-align: center;
+        }
+
+        .header h1 {
+            margin: 0 0 0.5rem 0;
+            font-size: 2.5rem;
+            background: linear-gradient(to right, #38bdf8, #c084fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 600;
+            letter-spacing: -1px;
+        }
+
+        .controls {
+            pointer-events: auto; 
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            background: rgba(15, 23, 42, 0.4);
+            padding: 1.5rem;
+            border-radius: 1.5rem;
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            align-self: center;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s ease;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #38bdf8, #818cf8);
+            color: white;
+            box-shadow: 0 4px 14px rgba(56, 189, 248, 0.3);
+        }
+
+        .btn-secondary {
+            background-color: rgba(30, 41, 59, 0.8);
+            color: #f8fafc;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .hint {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(10, 15, 25, 0.7);
+            padding: 1rem 2rem;
+            border-radius: 1rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: opacity 0.5s;
+            pointer-events: none;
+            text-align: center;
+            backdrop-filter: blur(8px);
+            color: #cbd5e1;
+            font-size: 0.95rem;
+        }
+
+        #canvas-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            /* Cuadrícula sutil */
+            background-image: 
+                linear-gradient(45deg, #0f1322 25%, transparent 25%), 
+                linear-gradient(135deg, #0f1322 25%, transparent 25%),
+                linear-gradient(45deg, transparent 75%, #0a0e17 75%),
+                linear-gradient(135deg, transparent 75%, #0a0e17 75%);
+            background-size: 40px 40px;
+            background-position: 0 0, 20px 0, 20px -20px, 0px 20px;
+            background-color: #0b0f19;
+        }
+
+        canvas {
+            display: block;
+            outline: none;
+        }
+        
+        #feedback {
+            position: absolute;
+            bottom: 6rem;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(34, 197, 94, 0.9);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: 500;
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
+        }
+    </style>
+    <!-- Import Maps para Three.js -->
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+                "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+            }
+        }
+    </script>
+</head>
+<body>
+
+    <div id="canvas-container"></div>
+
+    <div id="ui-layer">
+        <div class="header">
+            <h1>iPhone 17 Pro Mockup</h1>
+            <p style="color: #64748b; margin: 0;">Diseño más realista. Rota, ilumina y descarga.</p>
+        </div>
+
+        <div class="hint" id="drag-hint">
+            <svg width="40" height="40" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="margin-bottom: 10px; color: #818cf8;"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5M7.188 2.239l.777 2.897M5.136 7.965l-2.898-.777M13.95 4.05l-2.122 2.122m-5.657 5.656l-2.12 2.122"></path></svg>
+            <br>
+            Haz clic y arrastra para rotar en 3D
+        </div>
+
+        <div id="feedback">¡Montaje descargado con éxito!</div>
+
+        <div class="controls">
+            <input type="file" id="file-input" accept="image/*" style="display: none;">
+            <button class="btn btn-secondary" onclick="document.getElementById('file-input').click()">
+                <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                Subir Diseño
+            </button>
+            <button class="btn btn-primary" id="download-btn">
+                <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                Descargar PNG
+            </button>
+        </div>
+    </div>
+
+    <script type="module">
+        import * as THREE from 'three';
+        import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+        // 1. Scene Setup
+        const container = document.getElementById('canvas-container');
+        const scene = new THREE.Scene();
+        
+        const renderer = new THREE.WebGLRenderer({ 
+            antialias: true, 
+            alpha: true, 
+            preserveDrawingBuffer: true 
+        });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.setClearColor(0x000000, 0); 
+        // Tonemapping properties para un look de producto premium
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.1;
+        container.appendChild(renderer.domElement);
+
+        const camera = new THREE.PerspectiveCamera(35, window.innerWidth / window.innerHeight, 0.1, 100);
+        camera.position.set(0, 0, 32);
+
+        const controls = new OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.05;
+        controls.enablePan = false; 
+        controls.minDistance = 15;
+        controls.maxDistance = 50;
+
+        controls.addEventListener('start', () => {
+            document.getElementById('drag-hint').style.opacity = '0';
+        });
+
+        // 2. Iluminación de Estudio Profesional
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.9);
+        scene.add(ambientLight);
+
+        // Luz principal
+        const mainLight = new THREE.DirectionalLight(0xffffff, 2.5);
+        mainLight.position.set(10, 15, 10);
+        scene.add(mainLight);
+        
+        // Rim light para destacar bordes
+        const rimLight = new THREE.DirectionalLight(0xeeeeff, 3.0);
+        rimLight.position.set(-15, 10, -15);
+        scene.add(rimLight);
+
+        // Luz de relleno frontal
+        const fillLight = new THREE.DirectionalLight(0xffddcc, 0.6);
+        fillLight.position.set(0, -5, 15);
+        scene.add(fillLight);
+
+        // 3. Geometría Avanzada: iPhone 17 Pro
+        const phoneGroup = new THREE.Group();
+        scene.add(phoneGroup);
+
+        const w = 7.15;
+        const h = 14.96;
+        const d = 0.82;
+        const r = 1.35; // Curvatura de bordes precisa
+
+        // Helper para rectángulos redondeados 2D exactos
+        function createRoundedRectShape(width, height, radius) {
+            const shape = new THREE.Shape();
+            shape.moveTo(-width/2 + radius, -height/2);
+            shape.lineTo(width/2 - radius, -height/2);
+            shape.quadraticCurveTo(width/2, -height/2, width/2, -height/2 + radius);
+            shape.lineTo(width/2, height/2 - radius);
+            shape.quadraticCurveTo(width/2, height/2, width/2 - radius, height/2);
+            shape.lineTo(-width/2 + radius, height/2);
+            shape.quadraticCurveTo(-width/2, height/2, -width/2, height/2 - radius);
+            shape.lineTo(-width/2, -height/2 + radius);
+            shape.quadraticCurveTo(-width/2, -height/2, -width/2 + radius, -height/2);
+            return shape;
+        }
+
+        // --- Marco/Chasis (Titanium) ---
+        const phoneShape = createRoundedRectShape(w, h, r);
+        const extrudeSettings = { 
+            depth: d, 
+            bevelEnabled: true, 
+            bevelSegments: 4, 
+            steps: 1, 
+            bevelSize: 0.06,    // Micro bisel para reflejos realistas
+            bevelThickness: 0.06 
+        };
+        const phoneGeom = new THREE.ExtrudeGeometry(phoneShape, extrudeSettings);
+        phoneGeom.center(); 
+
+        // Titanio Natural Material
+        const frameMat = new THREE.MeshStandardMaterial({ 
+            color: 0x8a8b8c, 
+            metalness: 0.85, 
+            roughness: 0.35
+        });
+        
+        // Renderizamos ambos grupos de caras con el metal titanio
+        const basePhone = new THREE.Mesh(phoneGeom, [frameMat, frameMat]);
+        phoneGroup.add(basePhone);
+
+        // --- Cristal Trasero Ajustado (Matte/Frosted) ---
+        const backGlassMat = new THREE.MeshStandardMaterial({
+            color: 0x3d3e40, // Titanio difuso trasero
+            metalness: 0.2,
+            roughness: 0.5
+        });
+        const panelShape = createRoundedRectShape(w - 0.05, h - 0.05, r - 0.02);
+        const panelGeom = new THREE.ShapeGeometry(panelShape);
+        const backPanel = new THREE.Mesh(panelGeom, backGlassMat);
+        backPanel.rotation.y = Math.PI; // Invertir para que mire hacia atrás
+        backPanel.position.z = -d/2 - 0.061;
+        phoneGroup.add(backPanel);
+
+        // --- Cristal Frontal (Pantalla Negra Brillo con Bisel Real) ---
+        const frontBezelGlass = new THREE.MeshStandardMaterial({ 
+            color: 0x000000, 
+            roughness: 0.08, 
+            metalness: 0.9 
+        });
+        const frontBezel = new THREE.Mesh(panelGeom, frontBezelGlass);
+        frontBezel.position.z = d/2 + 0.061;
+        phoneGroup.add(frontBezel);
+
+        // --- Área Visible de Pantalla ---
+        const bezelWidth = 0.3; // Grosor del marco negro
+        const sw = w - bezelWidth;
+        const sh = h - bezelWidth;
+        const sr = r - bezelWidth / 2;
+        const screenShape = createRoundedRectShape(sw, sh, sr);
+        const screenGeom = new THREE.ShapeGeometry(screenShape);
+
+        // Fijar las UVs para que la imagen no se distorsione ni se rompa al cargarse
+        const uvAttribute = screenGeom.attributes.uv;
+        const posAttribute = screenGeom.attributes.position;
+        const min = new THREE.Vector2(-sw/2, -sh/2);
+        const range = new THREE.Vector2(sw, sh);
+        for ( let i = 0; i < uvAttribute.count; i ++ ) {
+            const x = posAttribute.getX( i );
+            const y = posAttribute.getY( i );
+            uvAttribute.setXY( i, ( x - min.x ) / range.x, ( y - min.y ) / range.y );
+        }
+
+        const screenMat = new THREE.MeshBasicMaterial({ color: 0x080808 });
+        const screenMesh = new THREE.Mesh(screenGeom, screenMat);
+        screenMesh.position.z = d/2 + 0.065; // Ligeramente delante del bisel
+        phoneGroup.add(screenMesh);
+
+        // --- Dynamic Island (La cápsula en la parte superior) ---
+        const islandW = 2.2;
+        const islandH = 0.65;
+        const islandShape = createRoundedRectShape(islandW, islandH, islandH/2);
+        const islandMesh = new THREE.Mesh(
+            new THREE.ShapeGeometry(islandShape), 
+            new THREE.MeshBasicMaterial({color: 0x000000})
+        );
+        islandMesh.position.set(0, h/2 - 0.8, d/2 + 0.068);
+        phoneGroup.add(islandMesh);
+
+        // --- Botones Laterales Físicos ---
+        const buttonMat = new THREE.MeshStandardMaterial({ color: 0x757678, metalness: 0.8, roughness: 0.3 });
+        const createButton = (bw, bh, bd, px, py, pz) => {
+            const bShape = createRoundedRectShape(bw, bh, bw/2);
+            const bGeom = new THREE.ExtrudeGeometry(bShape, {depth: bd, bevelEnabled: true, bevelSize: 0.02, bevelThickness: 0.02});
+            bGeom.center();
+            const btn = new THREE.Mesh(bGeom, buttonMat);
+            btn.position.set(px, py, pz);
+            if (px > 0 || px < 0) { btn.rotation.y = Math.PI / 2; }
+            phoneGroup.add(btn);
+        };
+        // Action Button (Izq, Arriba)
+        createButton(0.2, 1.2, 0.2, -w/2 - 0.05, h/2 - 3.5, 0);
+        // Vol + (Izq)
+        createButton(0.2, 1.8, 0.2, -w/2 - 0.05, h/2 - 5.5, 0);
+        // Vol - (Izq)
+        createButton(0.2, 1.8, 0.2, -w/2 - 0.05, h/2 - 7.5, 0);
+        // Power (Der)
+        createButton(0.2, 2.5, 0.2, w/2 + 0.05, h/2 - 5.0, 0);
+
+        // --- Módulo Trasero de Cámaras Pro ---
+        // Base de Cristal elevado
+        const camIslandW = 3.6;
+        const camIslandH = 3.8;
+        const camIslandShape = createRoundedRectShape(camIslandW, camIslandH, 0.8);
+        const camIslandGeom = new THREE.ExtrudeGeometry(camIslandShape, { 
+            depth: 0.15, bevelEnabled: true, bevelSize: 0.04, bevelThickness: 0.04, steps: 1
+        });
+        camIslandGeom.center();
+        const camIslandMat = new THREE.MeshStandardMaterial({ 
+            color: 0x4a4b4d, metalness: 0.3, roughness: 0.1, transparent: true, opacity: 0.85
+        });
+        const camIsland = new THREE.Mesh(camIslandGeom, camIslandMat);
+        const camCX = -w/2 + 2.2;
+        const camCY = h/2 - 2.4;
+        camIsland.position.set(camCX, camCY, -d/2 - 0.15); // Negativo en cara trasera
+        phoneGroup.add(camIsland);
+
+        // Los 3 Lentes (Triángulo)
+        const lensBaseGeom = new THREE.CylinderGeometry(0.65, 0.65, 0.18, 32);
+        const lensBaseMat = new THREE.MeshStandardMaterial({ color: 0x8a8b8c, metalness: 0.9, roughness: 0.2 });
+        const lensDarkGeom = new THREE.CylinderGeometry(0.48, 0.48, 0.20, 32);
+        const lensDarkMat = new THREE.MeshStandardMaterial({ color: 0x050505, metalness: 0.2, roughness: 0.0 });
+        const ringGeom = new THREE.RingGeometry(0.4, 0.45, 32);
+        const ringMat = new THREE.MeshStandardMaterial({ color: 0x666677, side: THREE.DoubleSide });
+
+        const addCamera = (cx, cy) => {
+            const outer = new THREE.Mesh(lensBaseGeom, lensBaseMat);
+            outer.rotation.x = Math.PI / 2;
+            outer.position.set(cx, cy, -d/2 - 0.25);
+            
+            const dark = new THREE.Mesh(lensDarkGeom, lensDarkMat);
+            dark.rotation.x = Math.PI / 2;
+            dark.position.set(cx, cy, -d/2 - 0.26); 
+            
+            const ring = new THREE.Mesh(ringGeom, ringMat);
+            ring.rotation.x = Math.PI / 2;
+            ring.position.set(cx, cy, -d/2 - 0.365);
+
+            phoneGroup.add(outer);
+            phoneGroup.add(dark);
+            phoneGroup.add(ring);
+        };
+
+        // Posiciones Lentes Exactas Pro
+        addCamera(camCX - 0.8, camCY + 0.9); // Top Left
+        addCamera(camCX - 0.8, camCY - 0.9); // Bottom Left
+        addCamera(camCX + 0.8, camCY);       // Center Right
+        
+        // Escáner LiDAR
+        const lidarGeom = new THREE.CylinderGeometry(0.3, 0.3, 0.1, 32);
+        const lidar = new THREE.Mesh(lidarGeom, new THREE.MeshBasicMaterial({color: 0x080808}));
+        lidar.rotation.x = Math.PI/2;
+        lidar.position.set(camCX + 0.8, camCY - 1.0, -d/2 - 0.22);
+        phoneGroup.add(lidar);
+        
+        // Flash True Tone
+        const flashGeom = new THREE.CylinderGeometry(0.25, 0.25, 0.1, 32);
+        const flash = new THREE.Mesh(flashGeom, new THREE.MeshStandardMaterial({color: 0xfffdd0, emissive: 0x222211}));
+        flash.rotation.x = Math.PI/2;
+        flash.position.set(camCX + 0.8, camCY + 1.0, -d/2 - 0.22);
+        phoneGroup.add(flash);
+
+
+        // 4. Render Loop
+        function animate() {
+            requestAnimationFrame(animate);
+            controls.update();
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // 5. Cargar Imagen Textura en Pantalla
+        const fileInput = document.getElementById('file-input');
+        fileInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    const textureLoader = new THREE.TextureLoader();
+                    textureLoader.load(event.target.result, (texture) => {
+                        texture.colorSpace = THREE.SRGBColorSpace;
+                        texture.generateMipmaps = true;
+                        texture.minFilter = THREE.LinearMipmapLinearFilter;
+                        
+                        screenMat.map = texture;
+                        screenMat.color.setHex(0xffffff); // Restablecer color base
+                        screenMat.needsUpdate = true;
+                        
+                        document.getElementById('drag-hint').style.opacity = '0';
+                    });
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // Drag & Drop
+        container.addEventListener('dragover', (e) => e.preventDefault());
+        container.addEventListener('drop', (e) => {
+            e.preventDefault();
+            if (e.dataTransfer.files.length) {
+                fileInput.files = e.dataTransfer.files;
+                const event = new Event('change');
+                fileInput.dispatchEvent(event);
+            }
+        });
+
+        // 6. Descarga en PNG Transparente
+        const downloadBtn = document.getElementById('download-btn');
+        const feedback = document.getElementById('feedback');
+        downloadBtn.addEventListener('click', () => {
+            renderer.render(scene, camera); // Render limpio final
+            const dataURL = renderer.domElement.toDataURL("image/png");
+            
+            const link = document.createElement("a");
+            link.download = "montaje-iphone17-pro.png";
+            link.href = dataURL;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+
+            feedback.style.opacity = '1';
+            setTimeout(() => { feedback.style.opacity = '0'; }, 3000);
+        });
+
+        // Intro Animación
+        let isUserInteracting = false;
+        controls.addEventListener('start', () => { isUserInteracting = true; });
+        function welcomePulse() {
+            if (!isUserInteracting) {
+                phoneGroup.rotation.y = Math.sin(Date.now() * 0.0006) * 0.3;
+                phoneGroup.rotation.x = Math.sin(Date.now() * 0.0004) * 0.15;
+                requestAnimationFrame(welcomePulse);
+            }
+        }
+        welcomePulse();
+
+    </script>
+</body>
+</html>
